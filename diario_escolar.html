@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diário Escolar Digital (v3 - Gerenciável)</title>
+    <style>
+        /* CSS para estilizar o layout (mantido e adaptado) */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 50px auto;
+            background-color: #fff;
+            padding: 20px 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+
+        /* Estilos do Formulário de Login */
+        #login-screen {
+            display: block; 
+            text-align: center;
+        }
+
+        #login-screen input[type="text"],
+        #login-screen input[type="password"],
+        #login-screen button {
+            width: 80%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        #login-screen button {
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        #login-screen button:hover {
+            background-color: #0056b3;
+        }
+        
+        /* Estilos do Dashboard */
+        #dashboard {
+            display: none; 
+        }
+
+        header {
+            background-color: #333;
+            color: white;
+            padding: 15px 0;
+            border-radius: 4px 4px 0 0;
+            text-align: center;
+        }
+
+        nav button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        nav button:hover {
+            background-color: #45a049;
+        }
+
+        .content-section {
+            padding: 20px 0;
+            border-top: 1px solid #eee;
+        }
+
+        .content-section table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .content-section th, .content-section td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .content-section th {
+            background-color: #f2f2f2;
+        }
+
+        .frequencia-status {
+            width: 80px;
+            padding: 5px;
+            border-radius: 4px;
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .presente {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .falta {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .data-selector {
+            margin-bottom: 20px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        /* Estilo para botões de remover */
+        .btn-remove {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+
+        .btn-remove:hover {
+            background-color: #c82333;
+        }
+
+        .lista-gerenciavel li {
+            list-style: none;
+            padding: 5px 0;
+            border-bottom: 1px dotted #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="login-screen">
+            <h2>🔐 Login do Professor</h2>
+            <input type="text" id="username" placeholder="Usuário" required>
+            <input type="password" id="password" placeholder="Senha" required>
+            <button onclick="fazerLogin()">Entrar</button>
+        </div>
+
+        <div id="dashboard">
+            <header>
+                <h1>Diário Escolar Digital 🎓</h1>
+            </header>
+            
+            <nav>
+                <button onclick="mostrarAba('alunos')">Alunos & Turmas</button>
+                <button onclick="mostrarAba('materias')">Matérias</button>
+                <button onclick="mostrarAba('frequencia')">Frequência</button>
+            </nav>
+
+            <hr>
+
+            <div id="alunos" class="content-section">
+                <h3>👥 Lista de Alunos</h3>
+                <table>
+                    <thead>
+                        <tr><th>Nome do Aluno</th><th>Turma</th><th>Ação</th></tr>
+                    </thead>
+                    <tbody id="lista-alunos">
+                        </tbody>
+                </table>
+                <p style="margin-top: 15px;">
+                    <label for="novo-aluno">Adicionar Aluno:</label>
+                    <input type="text" id="novo-aluno" placeholder="Nome Completo">
+                    <button onclick="adicionarAluno()">Adicionar</button>
+                </p>
+            </div>
+
+            <div id="materias" class="content-section" style="display: none;">
+                <h3>📚 Matérias</h3>
+                <ul id="lista-materias" class="lista-gerenciavel">
+                    </ul>
+                <p>
+                    <label for="nova-materia">Adicionar Matéria:</label>
+                    <input type="text" id="nova-materia" placeholder="Ex: Matemática">
+                    <button onclick="adicionarMateria()">Adicionar</button>
+                </p>
+            </div>
+
+            <div id="frequencia" class="content-section" style="display: none;">
+                <h3>📝 Registro de Frequência</h3>
+                
+                <div class="data-selector">
+                    <label for="seletor-data">Selecione o dia da aula:</label>
+                    <input type="date" id="seletor-data" onchange="carregarRegistroFrequencia()">
+                    <span id="data-selecionada-display" style="font-weight: bold;"></span>
+                    <button class="btn-remove" onclick="removerFrequenciaDoDia()">Remover Registro do Dia</button>
+                </div>
+                
+                <p>Clique no status para alternar entre **Presente** e **Falta**.</p>
+                <table>
+                    <thead>
+                        <tr><th>Aluno</th><th>Status</th><th>Ações</th></tr>
+                    </thead>
+                    <tbody id="registro-frequencia-tabela">
+                        </tbody>
+                </table>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        // Dados de Simulação
+        let alunos = ["Maria Silva", "João Santos", "Pedro Lima", "Ana Oliveira"];
+        let materias = ["Português", "Matemática", "História", "Ciências"];
+        
+        // Estrutura de Frequência: { "YYYY-MM-DD": { "Nome do Aluno": "presente/falta" } }
+        let frequenciaPorData = {
+            "2025-11-15": { "Maria Silva": "falta", "João Santos": "presente" }
+        };
+
+        // Inicializa o seletor de data para hoje e carrega o display
+        function inicializarData() {
+            // Se já houver um valor selecionado, mantém
+            const seletorData = document.getElementById('seletor-data');
+            if (!seletorData.value) {
+                const today = new Date().toISOString().split('T')[0];
+                seletorData.value = today;
+                return today;
+            }
+            return seletorData.value;
+        }
+
+        function atualizarDisplayData(dataISO) {
+            const dataObj = new Date(dataISO + 'T00:00:00');
+            document.getElementById('data-selecionada-display').textContent = dataObj.toLocaleDateString('pt-BR');
+        }
+
+        // --- FUNÇÕES DE NAVEGAÇÃO E LOGIN ---
+
+        function fazerLogin() {
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+
+            if (user === "prof" && pass === "123") {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                mostrarAba('alunos');
+            } else {
+                alert("Usuário ou senha incorretos! Use 'prof' e '123' (Apenas demonstração).");
+            }
+        }
+
+        function mostrarAba(abaId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            document.getElementById(abaId).style.display = 'block';
+
+            if (abaId === 'alunos') carregarListaAlunos();
+            if (abaId === 'materias') carregarListaMaterias();
+            if (abaId === 'frequencia') {
+                inicializarData();
+                carregarRegistroFrequencia();
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // --- FUNÇÕES DE GERENCIAMENTO DE ALUNOS ---
+        // ------------------------------------------------------------------
+
+        function carregarListaAlunos() {
+            const lista = document.getElementById('lista-alunos');
+            lista.innerHTML = '';
+            alunos.forEach(aluno => {
+                lista.innerHTML += `
+                    <tr>
+                        <td>${aluno}</td>
+                        <td>9º A</td>
+                        <td><button class="btn-remove" onclick="removerAluno('${aluno}')">Remover</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function adicionarAluno() {
+            const nome = document.getElementById('novo-aluno').value.trim();
+            if (nome && !alunos.includes(nome)) {
+                alunos.push(nome);
+                document.getElementById('novo-aluno').value = '';
+                carregarListaAlunos(); 
+                alert(`Aluno(a) ${nome} adicionado(a)!`);
+            } else if (nome) {
+                 alert("Aluno já existe!");
+            }
+        }
+        
+        function removerAluno(nomeAluno) {
+            if (confirm(`Tem certeza que deseja remover o(a) aluno(a) ${nomeAluno}?`)) {
+                alunos = alunos.filter(aluno => aluno !== nomeAluno);
+                
+                // Opcional: Remover todos os registros de frequência deste aluno
+                for (let data in frequenciaPorData) {
+                    if (frequenciaPorData[data][nomeAluno]) {
+                        delete frequenciaPorData[data][nomeAluno];
+                    }
+                }
+
+                carregarListaAlunos();
+                // Se o usuário estiver na aba frequência, atualiza
+                if (document.getElementById('frequencia').style.display !== 'none') {
+                    carregarRegistroFrequencia();
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // --- FUNÇÕES DE GERENCIAMENTO DE MATÉRIAS ---
+        // ------------------------------------------------------------------
+
+        function carregarListaMaterias() {
+            const lista = document.getElementById('lista-materias');
+            lista.innerHTML = '';
+            materias.forEach(materia => {
+                lista.innerHTML += `
+                    <li>
+                        ${materia}
+                        <button class="btn-remove" onclick="removerMateria('${materia}')">Remover</button>
+                    </li>
+                `;
+            });
+        }
+
+        function adicionarMateria() {
+            const nome = document.getElementById('nova-materia').value.trim();
+            if (nome && !materias.includes(nome)) {
+                materias.push(nome);
+                document.getElementById('nova-materia').value = '';
+                carregarListaMaterias(); 
+                alert(`Matéria ${nome} adicionada!`);
+            }
+        }
+        
+        function removerMateria(nomeMateria) {
+            if (confirm(`Tem certeza que deseja remover a matéria ${nomeMateria}?`)) {
+                materias = materias.filter(m => m !== nomeMateria);
+                carregarListaMaterias();
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // --- FUNÇÕES DE FREQUÊNCIA ---
+        // ------------------------------------------------------------------
+        
+        function carregarRegistroFrequencia() {
+            const dataSelecionada = document.getElementById('seletor-data').value;
+            atualizarDisplayData(dataSelecionada);
+            
+            // Inicializa o registro de frequência para a data se for a primeira vez
+            if (!frequenciaPorData[dataSelecionada]) {
+                frequenciaPorData[dataSelecionada] = {};
+            }
+            
+            const frequenciaDoDia = frequenciaPorData[dataSelecionada];
+            const lista = document.getElementById('registro-frequencia-tabela');
+            lista.innerHTML = '';
+            
+            alunos.forEach(aluno => {
+                // Pega o status salvo ou define como 'presente' por padrão
+                const status = frequenciaDoDia[aluno] || 'presente'; 
+                
+                lista.innerHTML += `
+                    <tr>
+                        <td>${aluno}</td>
+                        <td>
+                            <div id="status-${dataSelecionada}-${aluno.replace(/\s/g, '-')}" class="frequencia-status ${status}" 
+                                onclick="alternarFrequencia('${aluno}', '${dataSelecionada}')">
+                                ${status.toUpperCase()}
+                            </div>
+                        </td>
+                        <td><button onclick="salvarFrequencia('${aluno}', '${dataSelecionada}')">Salvar</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function alternarFrequencia(aluno, data) {
+            const statusDiv = document.getElementById(`status-${data}-${aluno.replace(/\s/g, '-')}`);
+            let novoStatus;
+
+            // Altera o status
+            const statusAtual = frequenciaPorData[data][aluno] || 'presente';
+
+            if (statusAtual === 'presente') {
+                novoStatus = 'falta';
+                statusDiv.classList.remove('presente');
+                statusDiv.classList.add('falta');
+                statusDiv.textContent = 'FALTA';
+            } else {
+                novoStatus = 'presente';
+                statusDiv.classList.remove('falta');
+                statusDiv.classList.add('presente');
+                statusDiv.textContent = 'PRESENTE';
+            }
+            
+            // Salva o novo status no objeto global
+            frequenciaPorData[data][aluno] = novoStatus;
+            console.log(`Frequência de ${aluno} em ${data} atualizada para: ${novoStatus}`);
+        }
+
+        function salvarFrequencia(aluno, data) {
+            const status = frequenciaPorData[data][aluno] || 'presente';
+            alert(`Registro de ${aluno} em ${new Date(data + 'T00:00:00').toLocaleDateString('pt-BR')} Salvo: ${status.toUpperCase()}`);
+        }
+
+        function removerFrequenciaDoDia() {
+            const dataSelecionada = document.getElementById('seletor-data').value;
+            
+            if (frequenciaPorData[dataSelecionada] && Object.keys(frequenciaPorData[dataSelecionada]).length > 0) {
+                if (confirm(`Tem certeza que deseja remover TODOS os registros de frequência para o dia ${new Date(dataSelecionada + 'T00:00:00').toLocaleDateString('pt-BR')}?`)) {
+                    delete frequenciaPorData[dataSelecionada];
+                    alert(`Registro de frequência para ${new Date(dataSelecionada + 'T00:00:00').toLocaleDateString('pt-BR')} removido.`);
+                    carregarRegistroFrequencia(); // Recarrega a tabela (que agora estará vazia)
+                }
+            } else {
+                alert("Não há registros de frequência para remover nesta data.");
+            }
+        }
+
+
+        // Inicializa a lista de alunos ao carregar
+        document.addEventListener('DOMContentLoaded', () => {
+            carregarListaAlunos();
+            // A data será inicializada quando a aba 'frequencia' for carregada
+        });
+
+    </script>
+</body>
+</html>
